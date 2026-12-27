@@ -1,0 +1,492 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital Mobilization Survey & Analysis</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- Header & Navigation Tabs -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Capital Mobilization Survey</h1>
+          <p class="text-xs text-slate-500">Borrowing decisions, funding preferences, and risk profiles</p>
+        </div>
+        <nav class="flex space-x-2" aria-label="Tabs">
+          <button
+            id="tab-btn-form"
+            onclick="switchTab('form')"
+            class="px-4 py-2 text-sm font-medium rounded-md bg-slate-900 text-white transition"
+          >
+            Survey Form
+          </button>
+          <button
+            id="tab-btn-analysis"
+            onclick="switchTab('analysis')"
+            class="px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            Analysis &amp; Conclusions
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- TAB 1: SURVEY FORM -->
+    <section id="tab-form" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 sm:p-8 max-w-2xl mx-auto">
+      <h2 class="text-lg font-semibold text-slate-900 mb-1">Submit Your Response</h2>
+      <p class="text-sm text-slate-500 mb-6">All fields are required. Responses are stored directly in the <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">survey_responses</code> table.</p>
+
+      <!-- Thank You Banner (hidden by default) -->
+      <div id="thank-you-box" class="hidden mb-6 p-4 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800">
+        <p class="font-semibold text-sm">Thank you for your submission.</p>
+        <p class="text-sm mt-1">Your response has been recorded. You may submit another response or switch to the <strong>Analysis &amp; Conclusions</strong> tab to view updated results.</p>
+      </div>
+
+      <!-- Error Banner (hidden by default) -->
+      <div id="form-error-box" class="hidden mb-6 p-4 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm"></div>
+
+      <form id="survey-form" class="space-y-5">
+        <!-- Qualitative Primary Decision Text -->
+        <div>
+          <label for="primary_decision_text" class="block text-sm font-medium text-slate-700 mb-1">
+            How do you make decisions on borrowing (capital mobilization)?
+          </label>
+          <textarea
+            id="primary_decision_text"
+            name="primary_decision_text"
+            rows="4"
+            required
+            placeholder="Describe your process, criteria, approvals, or frameworks..."
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+          ></textarea>
+        </div>
+
+        <!-- Role / Title -->
+        <div>
+          <label for="role_title" class="block text-sm font-medium text-slate-700 mb-1">
+            Role / Title
+          </label>
+          <input
+            type="text"
+            id="role_title"
+            name="role_title"
+            required
+            placeholder="e.g., CFO, Corporate Treasurer, Finance Director"
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+          />
+        </div>
+
+        <!-- Main Funding Source -->
+        <div>
+          <label for="main_funding_source" class="block text-sm font-medium text-slate-700 mb-1">
+            Main Funding Source
+          </label>
+          <select
+            id="main_funding_source"
+            name="main_funding_source"
+            required
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+          >
+            <option value="" disabled selected>Select a funding source</option>
+            <option value="Bank Loans">Bank Loans</option>
+            <option value="Bonds/Debt Securities">Bonds/Debt Securities</option>
+            <option value="Retained Earnings">Retained Earnings</option>
+            <option value="Equity">Equity</option>
+            <option value="Venture/Private Credit">Venture/Private Credit</option>
+          </select>
+        </div>
+
+        <!-- Top Decision Factor -->
+        <div>
+          <label for="top_factor" class="block text-sm font-medium text-slate-700 mb-1">
+            Top Decision Factor
+          </label>
+          <select
+            id="top_factor"
+            name="top_factor"
+            required
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+          >
+            <option value="" disabled selected>Select a top factor</option>
+            <option value="Cost of Capital/Interest Rate">Cost of Capital/Interest Rate</option>
+            <option value="Tax Shield">Tax Shield</option>
+            <option value="Covenants/Flexibility">Covenants/Flexibility</option>
+            <option value="Credit Rating Impact">Credit Rating Impact</option>
+            <option value="Market Timing">Market Timing</option>
+          </select>
+        </div>
+
+        <!-- Risk Tolerance -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">
+            Risk Tolerance
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-center space-x-2 border border-slate-300 rounded-md px-3 py-2 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="risk_tolerance" value="Conservative" required class="text-slate-900 focus:ring-slate-900" />
+              <span class="text-sm text-slate-700">Conservative</span>
+            </label>
+            <label class="flex items-center space-x-2 border border-slate-300 rounded-md px-3 py-2 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="risk_tolerance" value="Moderate" required class="text-slate-900 focus:ring-slate-900" />
+              <span class="text-sm text-slate-700">Moderate</span>
+            </label>
+            <label class="flex items-center space-x-2 border border-slate-300 rounded-md px-3 py-2 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="risk_tolerance" value="Aggressive" required class="text-slate-900 focus:ring-slate-900" />
+              <span class="text-sm text-slate-700">Aggressive</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full sm:w-auto px-6 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-md hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 disabled:opacity-50"
+          >
+            Submit Response
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: ANALYSIS & CONCLUSIONS -->
+    <section id="tab-analysis" class="hidden space-y-6">
+      <!-- Top Controls & KPI -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Survey Responses</p>
+          <p id="total-count" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <button
+          onclick="loadAnalysisData()"
+          class="px-4 py-2 text-sm font-medium bg-slate-100 text-slate-800 rounded-md border border-slate-300 hover:bg-slate-200 transition self-start sm:self-center"
+        >
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Analysis Error Banner -->
+      <div id="analysis-error-box" class="hidden p-4 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm"></div>
+
+      <!-- Loading Indicator -->
+      <div id="analysis-loading" class="hidden text-sm text-slate-500 py-4 text-center">
+        Loading responses from Supabase...
+      </div>
+
+      <!-- Dynamic Findings & Conclusions -->
+      <div id="conclusions-card" class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900 mb-3">Dynamic Findings &amp; Conclusions</h2>
+        <div id="conclusions-content" class="text-sm text-slate-700 space-y-2">
+          <p class="text-slate-500">No data loaded yet.</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Main Funding Source (Bar Chart) -->
+        <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-4">Main Funding Source</h3>
+          <div class="relative h-64">
+            <canvas id="chart-funding-source"></canvas>
+          </div>
+        </div>
+
+        <!-- Top Decision Factor (Bar Chart) -->
+        <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-4">Top Decision Factor</h3>
+          <div class="relative h-64">
+            <canvas id="chart-top-factor"></canvas>
+          </div>
+        </div>
+
+        <!-- Risk Tolerance (Pie Chart) -->
+        <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm lg:col-span-2">
+          <h3 class="text-sm font-semibold text-slate-900 mb-4">Risk Tolerance Distribution</h3>
+          <div class="relative h-64 max-w-md mx-auto">
+            <canvas id="chart-risk-tolerance"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Qualitative Responses List -->
+      <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+        <h3 class="text-base font-semibold text-slate-900 mb-4">Qualitative Answers: Borrowing Decisions</h3>
+        <div id="qualitative-list" class="space-y-4">
+          <p class="text-sm text-slate-500">No qualitative responses available.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Supabase Configuration
+    // Note: createClient expects the base project URL without '/rest/v1/'
+    const SUPABASE_URL = 'https://zqrxyuewwjjlvnvxwrpt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9T75SOGXMmvAEbfNwj_F1A_oh0oYCe6';
+    const TABLE_NAME = 'survey_responses';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Chart.js instances
+    let fundingChart = null;
+    let factorChart = null;
+    let riskChart = null;
+
+    // Tab Switching Logic
+    function switchTab(tab) {
+      const formSection = document.getElementById('tab-form');
+      const analysisSection = document.getElementById('tab-analysis');
+      const formBtn = document.getElementById('tab-btn-form');
+      const analysisBtn = document.getElementById('tab-btn-analysis');
+
+      if (tab === 'form') {
+        formSection.classList.remove('hidden');
+        analysisSection.classList.add('hidden');
+        formBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-900 text-white transition';
+        analysisBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      } else {
+        formSection.classList.add('hidden');
+        analysisSection.classList.remove('hidden');
+        analysisBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-900 text-white transition';
+        formBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        loadAnalysisData();
+      }
+    }
+
+    // Form Submission Handler
+    document.getElementById('survey-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submit-btn');
+      const thankYouBox = document.getElementById('thank-you-box');
+      const errorBox = document.getElementById('form-error-box');
+
+      thankYouBox.classList.add('hidden');
+      errorBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const formData = new FormData(e.target);
+      const payload = {
+        primary_decision_text: formData.get('primary_decision_text').trim(),
+        role_title: formData.get('role_title').trim(),
+        main_funding_source: formData.get('main_funding_source'),
+        top_factor: formData.get('top_factor'),
+        risk_tolerance: formData.get('risk_tolerance'),
+      };
+
+      const { error } = await supabaseClient
+        .from(TABLE_NAME)
+        .insert([payload]);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Response';
+
+      if (error) {
+        errorBox.textContent = `Submission failed: ${error.message}`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      thankYouBox.classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // Helper: Count frequencies
+    function countBy(rows, key) {
+      const counts = {};
+      rows.forEach((row) => {
+        const val = row[key] || 'Unspecified';
+        counts[val] = (counts[val] || 0) + 1;
+      });
+      return counts;
+    }
+
+    // Helper: Find highest-frequency key(s)
+    function getTopEntries(counts) {
+      const entries = Object.entries(counts);
+      if (entries.length === 0) return { labels: [], count: 0 };
+      const maxCount = Math.max(...entries.map(([, c]) => c));
+      const labels = entries.filter(([, c]) => c === maxCount).map(([k]) => k);
+      return { labels, count: maxCount };
+    }
+
+    // Helper: Escape HTML to prevent XSS in qualitative answers
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Fetch & Render Analysis
+    async function loadAnalysisData() {
+      const loadingEl = document.getElementById('analysis-loading');
+      const errorBox = document.getElementById('analysis-error-box');
+      const totalEl = document.getElementById('total-count');
+      const conclusionsEl = document.getElementById('conclusions-content');
+      const qualitativeEl = document.getElementById('qualitative-list');
+
+      errorBox.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+
+      const { data: rows, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select('*');
+
+      loadingEl.classList.add('hidden');
+
+      if (error) {
+        errorBox.textContent = `Error fetching data: ${error.message}`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const total = rows.length;
+      totalEl.textContent = total;
+
+      if (total === 0) {
+        conclusionsEl.innerHTML = '<p class="text-slate-500">No responses recorded yet. Submit a response in the Survey Form tab to generate findings.</p>';
+        qualitativeEl.innerHTML = '<p class="text-sm text-slate-500">No qualitative responses available.</p>';
+        if (fundingChart) fundingChart.destroy();
+        if (factorChart) factorChart.destroy();
+        if (riskChart) riskChart.destroy();
+        return;
+      }
+
+      // Compute frequencies
+      const fundingCounts = countBy(rows, 'main_funding_source');
+      const factorCounts = countBy(rows, 'top_factor');
+      const riskCounts = countBy(rows, 'risk_tolerance');
+
+      // Render Dynamic Conclusions
+      const topFunding = getTopEntries(fundingCounts);
+      const topFactor = getTopEntries(factorCounts);
+      const topRisk = getTopEntries(riskCounts);
+
+      const pct = (count) => ((count / total) * 100).toFixed(1);
+
+      conclusionsEl.innerHTML = `
+        <p>Based on <strong>${total}</strong> recorded ${total === 1 ? 'response' : 'responses'}:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Primary Funding Source:</strong> Most respondents rely on <strong>${escapeHtml(topFunding.labels.join(', '))}</strong> (${topFunding.count} of ${total}, ${pct(topFunding.count)}%).</li>
+          <li><strong>Dominant Decision Factor:</strong> The highest-frequency driver is <strong>${escapeHtml(topFactor.labels.join(', '))}</strong> (${topFactor.count} of ${total}, ${pct(topFactor.count)}%).</li>
+          <li><strong>Risk Tolerance Profile:</strong> The modal risk posture is <strong>${escapeHtml(topRisk.labels.join(', '))}</strong> (${topRisk.count} of ${total}, ${pct(topRisk.count)}%).</li>
+        </ul>
+        <p class="pt-1 text-slate-600">
+          <strong>Conclusion:</strong> Capital mobilization decisions in this sample are predominantly anchored in <em>${escapeHtml(topFactor.labels.join(' / '))}</em>, executed via <em>${escapeHtml(topFunding.labels.join(' / '))}</em> under a <em>${escapeHtml(topRisk.labels.join(' / '))}</em> risk tolerance.
+        </p>
+      `;
+
+      // Render Charts
+      renderCharts(fundingCounts, factorCounts, riskCounts);
+
+      // Render Qualitative Responses
+      qualitativeEl.innerHTML = rows.map((row) => `
+        <div class="border border-slate-200 rounded-md p-4 bg-slate-50">
+          <p class="text-sm text-slate-800 whitespace-pre-line">${escapeHtml(row.primary_decision_text || 'No text provided.')}</p>
+          <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
+            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded font-medium text-slate-800">${escapeHtml(row.role_title || 'Unspecified Role')}</span>
+            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded">Source: ${escapeHtml(row.main_funding_source || 'N/A')}</span>
+            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded">Factor: ${escapeHtml(row.top_factor || 'N/A')}</span>
+            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded">Risk: ${escapeHtml(row.risk_tolerance || 'N/A')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render Chart.js Graphs
+    function renderCharts(fundingCounts, factorCounts, riskCounts) {
+      if (fundingChart) fundingChart.destroy();
+      if (factorChart) factorChart.destroy();
+      if (riskChart) riskChart.destroy();
+
+      // 1. Main Funding Source (Bar)
+      const fundingCtx = document.getElementById('chart-funding-source').getContext('2d');
+      fundingChart = new Chart(fundingCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(fundingCounts),
+          datasets: [{
+            label: 'Responses',
+            data: Object.values(fundingCounts),
+            backgroundColor: '#1e293b',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+          }
+        }
+      });
+
+      // 2. Top Decision Factor (Bar)
+      const factorCtx = document.getElementById('chart-top-factor').getContext('2d');
+      factorChart = new Chart(factorCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(factorCounts),
+          datasets: [{
+            label: 'Responses',
+            data: Object.values(factorCounts),
+            backgroundColor: '#475569',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+          }
+        }
+      });
+
+      // 3. Risk Tolerance (Pie)
+      const riskCtx = document.getElementById('chart-risk-tolerance').getContext('2d');
+      riskChart = new Chart(riskCtx, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(riskCounts),
+          datasets: [{
+            data: Object.values(riskCounts),
+            backgroundColor: ['#0f172a', '#64748b', '#cbd5e1'],
+            borderColor: '#ffffff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

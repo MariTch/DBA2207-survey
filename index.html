@@ -32,7 +32,7 @@
           <button
             id="tab-btn-analysis"
             onclick="switchTab('analysis')"
-            class="hidden px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            class="px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
           >
             Analysis &amp; Conclusions
           </button>
@@ -45,19 +45,46 @@
 
     <!-- TAB 1: SURVEY FORM -->
     <section id="tab-form" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 sm:p-8 max-w-2xl mx-auto">
-      <h2 class="text-lg font-semibold text-slate-900 mb-1">Submit Your Response</h2>
-      <p class="text-sm text-slate-500 mb-6">All fields are required. Responses are stored directly in the <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">survey_responses</code> table.</p>
+
+      <!-- Questionnaire Intro Header -->
+      <div class="mb-6 pb-6 border-b border-slate-200">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">SURVEY QUESTIONNAIRE</h2>
+        <h3 class="text-xl font-bold text-slate-900 mb-4">Decision-Making on Borrowing (Capital Mobilization)</h3>
+        <div class="text-sm text-slate-700 space-y-3 leading-relaxed">
+          <p>Dear Respondent,</p>
+          <p>This survey is conducted in partial fulfillment of the requirements of the course DBA2207, International Corporate Finance with Economic Development, under the Doctor of Business Administration program of the University of Perpetual Help. Its purpose is to examine how finance professionals make decisions on borrowing.</p>
+          <p>Participation in this survey is voluntary, and you may withdraw at any time before submitting your responses. The survey is anonymous. Your name and other personal details are not required, and you are kindly requested not to include them in any of your answers.</p>
+          <p>All responses will be treated with confidentiality, analyzed and reported in combined form, and used solely for academic purposes.</p>
+          <p>Your time and participation are sincerely appreciated.</p>
+        </div>
+      </div>
 
       <!-- Thank You Banner (hidden by default) -->
       <div id="thank-you-box" class="hidden mb-6 p-4 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800">
-        <p class="font-semibold text-sm">Thank you for your submission.</p>
-        <p class="text-sm mt-1">Your response has been recorded.</p>
+        <p class="font-semibold text-sm">Your response has been successfully recorded. Thank you for your valuable contribution to this academic activity.</p>
       </div>
 
       <!-- Error Banner (hidden by default) -->
       <div id="form-error-box" class="hidden mb-6 p-4 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm"></div>
 
       <form id="survey-form" class="space-y-5">
+
+        <!-- Statement of Consent -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-md">
+          <p class="text-sm font-semibold text-slate-900 mb-2">Statement of Consent</p>
+          <label class="flex items-start space-x-3 cursor-pointer">
+            <input
+              type="checkbox"
+              id="consent_checkbox"
+              required
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+            />
+            <span class="text-sm text-slate-700 leading-snug">
+              I have read and understood the information above, and I voluntarily agree to participate in this survey.
+            </span>
+          </label>
+        </div>
+
         <!-- Qualitative Primary Decision Text -->
         <div>
           <label for="primary_decision_text" class="block text-sm font-medium text-slate-700 mb-1">
@@ -256,7 +283,7 @@
         formSection.classList.remove('hidden');
         analysisSection.classList.add('hidden');
         formBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-900 text-white transition';
-        analysisBtn.className = 'hidden px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        analysisBtn.className = 'px-4 py-2 text-sm font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
       } else {
         formSection.classList.add('hidden');
         analysisSection.classList.remove('hidden');
@@ -303,6 +330,7 @@
 
       thankYouBox.classList.remove('hidden');
       e.target.reset();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Helper: Count frequencies
